@@ -20,7 +20,8 @@ RUN apk add --no-cache \
     zip \
     unzip \
     git \
-    sqlite-dev
+    sqlite-dev \
+    ca-certificates
 
 RUN docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
 
