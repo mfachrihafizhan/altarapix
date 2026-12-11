@@ -10,6 +10,7 @@ RUN npm run build
 FROM php:8.4-fpm-alpine
 WORKDIR /var/www/html
 
+# TAMBAHAN: freetype-dev, libjpeg-turbo-dev, libwebp-dev
 RUN apk add --no-cache \
     nginx \
     supervisor \
@@ -21,9 +22,14 @@ RUN apk add --no-cache \
     unzip \
     git \
     sqlite-dev \
-    ca-certificates
+    ca-certificates \
+    freetype-dev \
+    libjpeg-turbo-dev \
+    libwebp-dev
 
-RUN docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
+# TAMBAHAN: Konfigurasi GD sebelum install
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
@@ -37,5 +43,5 @@ RUN chmod -R 775 storage bootstrap/cache
 
 EXPOSE 8080
 
-# BAGIAN INI YANG KITA UBAH
-CMD php artisan config:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+# Gw ubah dikit jadi optimize:clear biar cache rute/view juga ikut bersih
+CMD php artisan optimize:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
