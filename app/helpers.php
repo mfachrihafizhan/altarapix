@@ -4,12 +4,15 @@ use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('photo_disk')) {
     /**
-     * The disk photos are stored on (reads .env PHOTO_DISK, defaults to the
-     * public/local disk so images are web-accessible under /storage).
+     * The disk photos are stored on.
+     * Priority:
+     * 1. PHOTO_DISK (.env)
+     * 2. FILESYSTEM_DISK (.env, default from config)
+     * 3. 'public' (fallback for local dev)
      */
     function photo_disk(): string
     {
-        return (string) env('PHOTO_DISK', 'public');
+        return (string) env('PHOTO_DISK', config('filesystems.default', 'public'));
     }
 }
 
