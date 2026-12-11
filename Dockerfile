@@ -7,7 +7,6 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Build Backend & Final Image
-# GANTI BARIS DI BAWAH INI DARI php:8.2 MENJADI php:8.4
 FROM php:8.4-fpm-alpine
 WORKDIR /var/www/html
 
@@ -36,4 +35,6 @@ RUN chown -R www-data:www-data storage bootstrap/cache
 RUN chmod -R 775 storage bootstrap/cache
 
 EXPOSE 8080
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8080
+
+# BAGIAN INI YANG KITA UBAH
+CMD php artisan config:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
