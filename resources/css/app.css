@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        @apply bg-ink-950;
+    }
+
+    body {
+        @apply bg-ink-950 text-gray-200 antialiased;
+    }
+
+    ::selection {
+        @apply bg-cyan-500/30 text-white;
+    }
+
+    /* Slim dark scrollbar */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #3f3f46 #121212;
+    }
+    *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    *::-webkit-scrollbar-track {
+        background: #121212;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+        border: 2px solid #121212;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+        background: #52525b;
+    }
+}
+
+@layer components {
+    .card {
+        @apply bg-ink-900 border border-gray-800 rounded-sm;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-sm text-sm font-semibold transition-colors border border-transparent;
+    }
+
+    .btn-primary {
+        @apply btn bg-cyan-500 text-black hover:bg-cyan-400;
+    }
+
+    .btn-amber {
+        @apply btn bg-amber-400 text-black hover:bg-amber-300;
+    }
+
+    .btn-outline {
+        @apply btn border-gray-700 text-gray-200 hover:border-gray-500 hover:bg-ink-800;
+    }
+
+    .btn-danger {
+        @apply btn bg-red-600 text-white hover:bg-red-500;
+    }
+
+    .input {
+        @apply block w-full rounded-sm border-gray-700 bg-ink-800 text-gray-100 placeholder-gray-500 focus:border-cyan-500 focus:ring-cyan-500/40 text-sm;
+    }
+
+    .label {
+        @apply block text-sm font-medium text-gray-300;
+    }
+
+    .mono {
+        @apply font-mono text-cyan-300;
+    }
+
+    .badge {
+        @apply inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-mono font-medium;
+    }
+
+    .badge-cyan {
+        @apply badge bg-cyan-500/10 text-cyan-300 border border-cyan-500/30;
+    }
+
+    .badge-amber {
+        @apply badge bg-amber-500/10 text-amber-300 border border-amber-500/30;
+    }
+}
