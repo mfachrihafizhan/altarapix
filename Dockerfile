@@ -10,7 +10,7 @@ RUN npm run build
 FROM php:8.4-fpm-alpine
 WORKDIR /var/www/html
 
-# TAMBAHAN: freetype-dev, libjpeg-turbo-dev, libwebp-dev
+# Install dependencies termasuk nginx & supervisor
 RUN apk add --no-cache \
     nginx \
     supervisor \
@@ -27,7 +27,7 @@ RUN apk add --no-cache \
     libjpeg-turbo-dev \
     libwebp-dev
 
-# TAMBAHAN: Konfigurasi GD sebelum install
+# Konfigurasi GD
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
 
@@ -41,7 +41,11 @@ RUN composer install --no-dev --optimize-autoloader
 RUN chown -R www-data:www-data storage bootstrap/cache
 RUN chmod -R 775 storage bootstrap/cache
 
+# Copy konfigurasi Nginx & Supervisor
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
 EXPOSE 8080
 
-# Gw ubah dikit jadi optimize:clear biar cache rute/view juga ikut bersih
-CMD php artisan optimize:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+# JALANKAN OPTIMIZE CACHE, MIGRATE, LALU NYALAKAN SUPERVISOR
+CMD php artisan optimize && php artisan migrate --force && /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
