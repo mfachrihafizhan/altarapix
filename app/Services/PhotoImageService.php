@@ -13,28 +13,30 @@ use Intervention\Image\Typography\FontFactory;
 
 class PhotoImageService
 {
-    /**
-     * Process an uploaded photo: save the untouched original, then produce a
-     * 600px-wide watermarked JPEG thumbnail at 80% quality.
-     *
-     * @return array{image_path: string, thumbnail_path: string}
-     */
     public function store(UploadedFile $file, string $photographerName): array
     {
         $disk = photo_disk();
         $id = Str::uuid()->toString();
-        $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
+        
+        // Paksa semua jadi jpg biar seragam
+        $ext = 'jpg'; 
 
-        // 1. Original — stored as-is.
-        $originalPath = 'photos/'.$id.'.'.$ext;
-        Storage::disk($disk)->putFileAs('photos', $file, $id.'.'.$ext);
-
-        // 2. Thumbnail — 600px wide, watermarked, JPEG @ 80%.
         $manager = new ImageManager(new Driver());
         $image = $manager->decodePath($file->getRealPath());
 
-        $image->scaleDown(width: 600);
+        // 1. Pasang watermark LANGSUNG DI GAMBAR ASLI (resolusi penuh)
         $this->applyWatermark($image, '© '.$photographerName.' - AltaraPix');
+
+        // 2. Simpan Gambar Asli (yang udah ada watermark-nya)
+        $originalPath = 'photos/'.$id.'.'.$ext;
+        Storage::disk($disk)->put(
+            $originalPath,
+            $image->encode(new JpegEncoder(quality: 90))->toString()
+        );
+
+        // 3. Bikin Thumbnail dari gambar yang UDAH di-watermark
+        // (Watermark otomatis ikut mengecil, gak perlu digambar ulang)
+        $image->scaleDown(width: 600);
 
         $thumbnailPath = 'photos/'.$id.'_thumb.jpg';
         Storage::disk($disk)->put(
@@ -50,17 +52,21 @@ class PhotoImageService
 
     private function applyWatermark(ImageInterface $image, string $text): void
     {
-        $fontSize = max(11, (int) round($image->width() / 45));
+        // Ukuran font dinamis: 1.8% dari lebar gambar asli (biar gak kebesaran)
+        $fontSize = max(16, (int) round($image->width() * 0.018));
+
+        // Jarak dari pinggir layar
+        $padding = (int) round($image->width() * 0.02);
 
         $image->text(
             $text,
-            (int) $image->width() - 10,
-            (int) $image->height() - 10,
+            (int) $image->width() - $padding,
+            (int) $image->height() - $padding,
             function (FontFactory $font) use ($fontSize): void {
                 $font->file(resource_path('fonts/NotoSansMono-Regular.ttf'));
                 $font->size($fontSize);
                 $font->color('#ffffff');
-                $font->stroke('#000000', 2);
+                $font->stroke('#000000', 2); // Outline hitam biar kebaca
                 $font->align('right', 'bottom');
             }
         );
