@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminInsightsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\ProfileController;
@@ -23,6 +24,7 @@ Route::post('/photos/{photo}/report', [PhotoController::class, 'report'])->middl
 // Admin — Control Tower
 Route::prefix('altara-control-tower')->middleware(['auth', 'is_admin'])->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('index');
+    Route::get('/insights', [AdminInsightsController::class, 'index'])->name('insights');
     Route::delete('/photos/{photo}', [AdminController::class, 'destroy'])->name('photos.destroy');
     Route::patch('/photos/{photo}/unhide', [AdminController::class, 'unhide'])->name('photos.unhide');
 });

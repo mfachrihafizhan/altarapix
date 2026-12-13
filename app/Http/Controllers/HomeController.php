@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Photo;
+use App\Models\SearchLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -50,6 +51,10 @@ class HomeController extends Controller
         }
 
         $photos = $query->orderByDesc('created_at')->paginate(12)->withQueryString();
+
+        if ($q !== '') {
+            SearchLog::record($q, $photos->total(), $request->user()?->id);
+        }
 
         $topPhotos = Photo::query()
             ->visible()
