@@ -4,11 +4,29 @@ namespace App\Http\Controllers;
 
 use App\Models\Photo;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
+    {
+        // Cache the public home page for guests only. Logged-in users (including
+        // admin) always get fresh data, so their nav/user state is never stale.
+        $user = $request->user();
+
+        $params = $request->query() ?: [];
+        ksort($params);
+        $cacheKey = 'home:'.md5(json_encode($params));
+
+        $html = $user
+            ? $this->renderHome($request)
+            : Cache::remember($cacheKey, now()->addSeconds(60), fn () => $this->renderHome($request));
+
+        return response($html);
+    }
+
+    private function renderHome(Request $request): string
     {
         $query = Photo::query()
             ->visible()
@@ -43,6 +61,6 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
-        return view('home', compact('photos', 'topPhotos'));
+        return view('home', compact('photos', 'topPhotos'))->render();
     }
 }
