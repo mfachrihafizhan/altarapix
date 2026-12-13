@@ -7,6 +7,7 @@
 
     <title>{{ $title ?? config('app.name', 'AltaraPix') }}</title>
     <meta name="description" content="{{ $description ?? 'AltaraPix — Galeri & database foto pesawat. Spotting Real & Virtual Aviation.' }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
     @isset($meta)
         {{ $meta }}
