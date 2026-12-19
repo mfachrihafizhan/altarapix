@@ -5,9 +5,12 @@
         {{-- Top Photo of the Week --}}
         @if ($topPhotos->isNotEmpty())
             <section class="mb-8">
-                <h2 class="mb-3 flex items-center gap-2 text-lg font-bold text-white">
+                <h2 class="mb-3 flex flex-wrap items-center gap-2 text-lg font-bold text-white">
                     <span class="badge-amber">TOP</span>
                     Photo of the Week
+                    @if (! empty($topWeekRange))
+                        <span class="font-mono text-xs font-normal text-gray-500">{{ $topWeekRange }}</span>
+                    @endif
                 </h2>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     @foreach ($topPhotos as $p)

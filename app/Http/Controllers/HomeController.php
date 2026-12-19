@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Photo;
 use App\Models\SearchLog;
+use App\Models\WeeklyWinner;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -56,16 +57,40 @@ class HomeController extends Controller
             SearchLog::record($q, $photos->total(), $request->user()?->id);
         }
 
-        $topPhotos = Photo::query()
-            ->visible()
-            ->with('user', 'airline', 'aircraft', 'airport')
-            ->withCount(['likes', 'comments'])
-            ->where('created_at', '>=', now()->subDays(7))
-            ->orderByRaw('(likes_count + comments_count) DESC')
-            ->orderByDesc('views_count')
-            ->limit(3)
-            ->get();
+        // Photo of the Week is locked every Monday (see LockWeeklyWinners).
+        // Show the most recently completed week's locked winner; before the
+        // first lock ever runs, fall back to the live rolling 7-day top 3.
+        $weekStart = now()->startOfWeek(\Carbon\Carbon::MONDAY)->subWeek();
 
-        return view('home', compact('photos', 'topPhotos'))->render();
+        $lockedTopPhotos = WeeklyWinner::query()
+            ->where('week_start', $weekStart->toDateString())
+            ->whereHas('photo', fn ($q) => $q->where('status', 'visible'))
+            ->with(['photo' => function ($q) {
+                $q->with('user', 'airline', 'aircraft', 'airport')->withCount(['likes', 'comments']);
+            }])
+            ->orderBy('position')
+            ->get()
+            ->pluck('photo')
+            ->filter()
+            ->values();
+
+        $topWeekRange = $weekStart->format('d M').' – '.$weekStart->copy()->addDays(6)->format('d M Y');
+
+        if ($lockedTopPhotos->isNotEmpty()) {
+            $topPhotos = $lockedTopPhotos;
+        } else {
+            $topPhotos = Photo::query()
+                ->visible()
+                ->with('user', 'airline', 'aircraft', 'airport')
+                ->withCount(['likes', 'comments'])
+                ->where('created_at', '>=', now()->subDays(7))
+                ->orderByRaw('(likes_count + comments_count) DESC')
+                ->orderByDesc('views_count')
+                ->limit(3)
+                ->get();
+            $topWeekRange = null;
+        }
+
+        return view('home', compact('photos', 'topPhotos', 'topWeekRange'))->render();
     }
 }
